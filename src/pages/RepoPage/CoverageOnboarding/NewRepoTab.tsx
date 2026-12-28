@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import { Switch, useHistory, useLocation, useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { SentryRoute } from 'sentry'
 
 import NotFound from 'pages/NotFound'
@@ -63,6 +65,18 @@ function CISelector({ provider, owner, repo }: CISelectorProps) {
     OtherCI: newOtherCI.path({ provider, owner, repo }),
   }
 
+  const cliOption = (
+    <RadioTileGroup.Item
+      value={CI_PROVIDERS.OtherCI}
+      data-testid="other-ci-radio"
+    >
+      <RadioTileGroup.Label>
+        Using Codecov&apos;s CLI
+        {config.IS_SELF_HOSTED ? <b> (Recommended)</b> : null}
+      </RadioTileGroup.Label>
+    </RadioTileGroup.Item>
+  )
+
   return (
     <Card>
       <Card.Header>
@@ -75,6 +89,7 @@ function CISelector({ provider, owner, repo }: CISelectorProps) {
             history.replace(urls[value])
           }}
         >
+          {config.IS_SELF_HOSTED ? cliOption : null}
           <RadioTileGroup.Item
             value={CI_PROVIDERS.GitHubActions}
             data-testid="github-actions-radio"
@@ -87,14 +102,7 @@ function CISelector({ provider, owner, repo }: CISelectorProps) {
           >
             <RadioTileGroup.Label>Using Circle CI</RadioTileGroup.Label>
           </RadioTileGroup.Item>
-          <RadioTileGroup.Item
-            value={CI_PROVIDERS.OtherCI}
-            data-testid="other-ci-radio"
-          >
-            <RadioTileGroup.Label>
-              Using Codecov&apos;s CLI
-            </RadioTileGroup.Label>
-          </RadioTileGroup.Item>
+          {config.IS_SELF_HOSTED ? null : cliOption}
         </RadioTileGroup>
       </Card.Content>
     </Card>

@@ -1,19 +1,22 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/remix-vite-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/remix-vite-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/remix-vite-plugin --save-dev`
 
-const pluginConfig = `// vite.config.ts
+const getPluginConfig = () => `// vite.config.ts
 import { vitePlugin as remix } from "@remix-run/dev";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -27,7 +30,7 @@ export default defineConfig({
     codecovRemixVitePlugin({
       enableBundleAnalysis: true,
       bundleName: "example-remix-bundle",
-      uploadToken: process.env.CODECOV_TOKEN,
+      uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('      ')}
     }),
   ],
 });`
@@ -112,8 +115,11 @@ const StepThree: React.FC = () => {
           </span>{' '}
           file, and pass your configuration.
         </p>
-        <CodeSnippet clipboard={pluginConfig} data-testid="remix-plugin-config">
-          {pluginConfig}
+        <CodeSnippet
+          clipboard={getPluginConfig()}
+          data-testid="remix-plugin-config"
+        >
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -209,7 +215,7 @@ const RemixOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

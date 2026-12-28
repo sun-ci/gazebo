@@ -4,7 +4,11 @@ import { graphql, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter, Route } from 'react-router-dom'
 
+import config from 'config'
+
 import OwnerExternalId from './OwnerExternalId'
+
+vi.mock('config')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },
@@ -40,6 +44,7 @@ afterAll(() => {
 
 describe('OwnerExternalId', () => {
   function setup(externalId: string | null = 'ext-id-123') {
+    config.IS_SELF_HOSTED = false
     server.use(
       graphql.query('DetailOwner', () =>
         HttpResponse.json({
@@ -78,6 +83,19 @@ describe('OwnerExternalId', () => {
       })
 
       await waitFor(() => expect(container).toBeEmptyDOMElement())
+    })
+  })
+
+  describe('self hosted build', () => {
+    it('renders nothing', async () => {
+      setup()
+      config.IS_SELF_HOSTED = true
+      const { container } = render(<OwnerExternalId />, {
+        wrapper: wrapper('/gh/codecov'),
+      })
+
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+      expect(container).toBeEmptyDOMElement()
     })
   })
 })

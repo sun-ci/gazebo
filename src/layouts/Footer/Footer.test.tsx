@@ -100,4 +100,17 @@ describe('Footer', () => {
       })
     })
   })
+
+  describe('self hosted legal links', () => {
+    it.each(['Terms', 'Privacy', 'Security', 'GDPR'])(
+      'does not render the %s link',
+      (name) => {
+        setup({ selfHosted: true, versionNumber: '26.11.17' })
+        render(<Footer />, { wrapper })
+
+        expect(screen.getByText('26.11.17')).toBeInTheDocument()
+        expect(screen.queryByText(name)).not.toBeInTheDocument()
+      }
+    )
+  })
 })

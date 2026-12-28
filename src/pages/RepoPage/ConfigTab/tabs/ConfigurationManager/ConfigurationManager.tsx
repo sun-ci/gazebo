@@ -2,6 +2,8 @@ import { useSuspenseQuery as useSuspenseQueryV5 } from '@tanstack/react-queryV5'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 
+import config from 'config'
+
 import { ConfigureCachedBundleModal } from 'pages/RepoPage/shared/ConfigureCachedBundleModal/ConfigureCachedBundleModal'
 import Icon from 'ui/Icon'
 
@@ -210,13 +212,15 @@ function IntegrationsList() {
           Access Codecov coverage reports directly in your browser while
           reviewing pull requests
         </FeatureItem>
-        <FeatureItem
-          name="Slack app"
-          hiddenStatus={true}
-          nameLink="codecovSlackApp"
-        >
-          Stay up to date with updates directly in Slack
-        </FeatureItem>
+        {config.IS_SELF_HOSTED ? null : (
+          <FeatureItem
+            name="Slack app"
+            hiddenStatus={true}
+            nameLink="codecovSlackApp"
+          >
+            Stay up to date with updates directly in Slack
+          </FeatureItem>
+        )}
       </FeatureGroup.UniversalItems>
     </FeatureGroup>
   )

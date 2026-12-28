@@ -1,3 +1,5 @@
+import config from 'config'
+
 import testsPRComment from 'assets/svg/onboardingTests/testsPRComment.svg'
 import testsPRCommentDark from 'assets/svg/onboardingTests/testsPRCommentDark.svg'
 import testsRunning from 'assets/svg/onboardingTests/testsRunning.svg'
@@ -43,7 +45,10 @@ function Step2() {
   )
 }
 
-const Step3Script = `codecovcli do-upload --report-type test_results --file <report_name>.junit.xml`
+const getUrlFlag = () => (config.IS_SELF_HOSTED ? ` -u ${config.API_URL}` : '')
+
+const getStep3Script = () =>
+  `codecovcli${getUrlFlag()} do-upload --report-type test_results --file <report_name>.junit.xml`
 
 function Step3() {
   return (
@@ -58,7 +63,9 @@ function Step3() {
           The following snippet instructs the CLI to to upload this report to
           Codecov.
         </p>
-        <CodeSnippet clipboard={Step3Script}>{Step3Script}</CodeSnippet>
+        <CodeSnippet clipboard={getStep3Script()}>
+          {getStep3Script()}
+        </CodeSnippet>
         <p>
           Be sure to specify{' '}
           <span className="text-codecov-code">--report-type</span> as
@@ -71,7 +78,7 @@ function Step3() {
   )
 }
 
-const Step4Script = `codecovcli upload-process`
+const getStep4Script = () => `codecovcli${getUrlFlag()} upload-process`
 
 function Step4() {
   return (
@@ -99,7 +106,9 @@ function Step4() {
           If you&apos;re running a different CI, you can upload coverage as
           follows:
         </p>
-        <CodeSnippet clipboard={Step4Script}>{Step4Script}</CodeSnippet>
+        <CodeSnippet clipboard={getStep4Script()}>
+          {getStep4Script()}
+        </CodeSnippet>
         <p>
           Go ahead and merge these changes in. In the next step we&apos;ll
           verify if things are working correctly.

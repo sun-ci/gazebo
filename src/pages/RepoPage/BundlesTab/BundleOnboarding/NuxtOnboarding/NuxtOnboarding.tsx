@@ -1,19 +1,22 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/nuxt-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/nuxt-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/nuxt-plugin --save-dev`
 
-const pluginConfig = `// nuxt.config.js
+const getPluginConfig = () => `// nuxt.config.js
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
 export default defineNuxtConfig({
@@ -25,7 +28,7 @@ export default defineNuxtConfig({
       {
         enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
       	bundleName: "<bundle project name>",
-      	uploadToken: process.env.CODECOV_TOKEN,
+      	uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('        ')}
       }
     ]
   ],
@@ -111,8 +114,11 @@ const StepThree: React.FC = () => {
           </span>{' '}
           file, and pass your configuration.
         </p>
-        <CodeSnippet clipboard={pluginConfig} data-testid="nuxt-plugin-config">
-          {pluginConfig}
+        <CodeSnippet
+          clipboard={getPluginConfig()}
+          data-testid="nuxt-plugin-config"
+        >
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -205,7 +211,7 @@ const NuxtOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

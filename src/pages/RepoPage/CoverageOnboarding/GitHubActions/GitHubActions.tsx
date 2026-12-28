@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import { useUploadTokenRequired } from 'services/uploadTokenRequired'
@@ -97,7 +99,7 @@ function GitHubActions() {
         stepNum={showTokenSelector && showAddTokenStep ? 4 : 3}
       />
       <MergeStep stepNum={showTokenSelector && showAddTokenStep ? 5 : 4} />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

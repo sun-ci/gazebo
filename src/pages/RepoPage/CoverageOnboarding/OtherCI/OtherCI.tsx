@@ -60,7 +60,7 @@ function OtherCI() {
       <InstallStep />
       <UploadStep uploadCommand={uploadCommand} />
       <MergeStep />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

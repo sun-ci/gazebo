@@ -10,7 +10,11 @@ import { setupServer } from 'msw/node'
 import { Suspense } from 'react'
 import { MemoryRouter, Route } from 'react-router-dom'
 
+import config from 'config'
+
 import ActivationBanner from './ActivationBanner'
+
+vi.mock('config')
 
 const mockSeatData = {
   config: {
@@ -143,6 +147,25 @@ describe('ActivationBanner', () => {
             /unable to activate because there are no available seats/
           )
           expect(noSeatMsg).toBeInTheDocument()
+        })
+
+        it('links to the Slack channel on self hosted', async () => {
+          config.IS_SELF_HOSTED = true
+          setup({
+            overrideSeatData: { seatsUsed: 10, seatsLimit: 10 },
+            overrideUserData: { activated: false },
+          })
+          render(<ActivationBanner />, { wrapper })
+
+          const link = await screen.findByRole('link', {
+            name: /Slack channel/,
+          })
+          config.IS_SELF_HOSTED = false
+          expect(link).toHaveAttribute(
+            'href',
+            'https://sun-asterisk.enterprise.slack.com/archives/C083TUY14AG'
+          )
+          expect(screen.queryByText('sales@codecov.io')).not.toBeInTheDocument()
         })
 
         it('sets toggle to disabled', async () => {

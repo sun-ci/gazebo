@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
 
+import config from 'config'
+
 export type Framework = 'Jest' | 'Vitest' | 'Pytest' | 'Go'
 export type FrameworkInstructions = ReturnType<typeof UseFrameworkInstructions>
 
@@ -14,6 +16,11 @@ export function UseFrameworkInstructions({
   owner,
   repo,
 }: UseFrameworkInstructionsArgs) {
+  const urlInput = config.IS_SELF_HOSTED
+    ? `
+          url: ${config.API_URL}`
+    : ''
+
   return useMemo(
     () => ({
       Jest: {
@@ -46,7 +53,7 @@ jobs:
       - name: Upload results to Codecov
         uses: codecov/codecov-action@v5
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}${
+          token: \${{ secrets.CODECOV_TOKEN }}${urlInput}${
             orgUploadToken
               ? `
           slug: ${owner}/${repo}`
@@ -84,7 +91,7 @@ jobs:
       - name: Upload results to Codecov
         uses: codecov/codecov-action@v5
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}${
+          token: \${{ secrets.CODECOV_TOKEN }}${urlInput}${
             orgUploadToken
               ? `
           slug: ${owner}/${repo}`
@@ -122,7 +129,7 @@ jobs:
       - name: Upload results to Codecov
         uses: codecov/codecov-action@v5
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}${
+          token: \${{ secrets.CODECOV_TOKEN }}${urlInput}${
             orgUploadToken
               ? `
           slug: ${owner}/${repo}`
@@ -160,7 +167,7 @@ jobs:
       - name: Upload results to Codecov
         uses: codecov/codecov-action@v5
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}${
+          token: \${{ secrets.CODECOV_TOKEN }}${urlInput}${
             orgUploadToken
               ? `
           slug: ${owner}/${repo}`
@@ -169,6 +176,6 @@ jobs:
 `,
       },
     }),
-    [orgUploadToken, owner, repo]
+    [orgUploadToken, owner, repo, urlInput]
   )
 }

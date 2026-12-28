@@ -6,6 +6,8 @@ import { setupServer } from 'msw/node'
 import { PropsWithChildren, Suspense } from 'react'
 import { MemoryRouter, Route, useLocation } from 'react-router-dom'
 
+import config from 'config'
+
 import NewRepoTab from './NewRepoTab'
 
 const mocks = vi.hoisted(() => ({
@@ -20,6 +22,7 @@ vi.mock('shared/useRedirect', async () => {
   }
 })
 
+vi.mock('config')
 vi.mock('./GitHubActions', () => ({ default: () => 'GitHubActions' }))
 vi.mock('./CircleCI', () => ({ default: () => 'CircleCI' }))
 vi.mock('./OtherCI', () => ({ default: () => 'OtherCI' }))
@@ -174,6 +177,30 @@ describe('NewRepoTab', () => {
       expect(githubActions).toBeInTheDocument()
       expect(circleCI).toBeInTheDocument()
       expect(codecovCLI).toBeInTheDocument()
+    })
+
+    describe('self hosted', () => {
+      beforeEach(() => {
+        config.IS_SELF_HOSTED = true
+      })
+      afterEach(() => {
+        config.IS_SELF_HOSTED = false
+      })
+
+      it('lists the CLI first and recommends it', async () => {
+        setup({})
+        render(<NewRepoTab />, { wrapper: wrapper() })
+
+        const header = await screen.findByText('Select a setup option')
+        expect(header).toBeInTheDocument()
+        const options = screen.getAllByRole('radio')
+        expect(options.map((option) => option.dataset.testid)).toEqual([
+          'other-ci-radio',
+          'github-actions-radio',
+          'circle-ci-radio',
+        ])
+        expect(screen.getByText('(Recommended)')).toBeInTheDocument()
+      })
     })
 
     describe('initial selection', () => {

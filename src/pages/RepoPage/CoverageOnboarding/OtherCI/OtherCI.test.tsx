@@ -5,7 +5,11 @@ import { graphql, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter, Route } from 'react-router-dom'
 
+import config from 'config'
+
 import OtherCI from './OtherCI'
+
+vi.mock('config')
 
 const mockGetRepo = {
   owner: {
@@ -285,6 +289,21 @@ describe('OtherCI', () => {
         'href',
         'https://github.com/codecov/Codecov-user-feedback/issues/18'
       )
+    })
+  })
+
+  describe('feedback CTA on self hosted', () => {
+    it('does not render the feedback link', async () => {
+      config.IS_SELF_HOSTED = true
+      setup({})
+      render(<OtherCI />, { wrapper })
+
+      const blurb = await screen.findByTestId('example-blurb')
+      expect(blurb).toBeInTheDocument()
+      expect(
+        screen.queryByText(/How was your setup experience/)
+      ).not.toBeInTheDocument()
+      config.IS_SELF_HOSTED = false
     })
   })
 

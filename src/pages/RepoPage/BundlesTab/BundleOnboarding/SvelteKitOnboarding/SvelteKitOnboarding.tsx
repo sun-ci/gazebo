@@ -1,19 +1,22 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/sveltekit-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/sveltekit-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/sveltekit-plugin --save-dev`
 
-const pluginConfig = `// vite.config.ts
+const getPluginConfig = () => `// vite.config.ts
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { codecovSvelteKitPlugin } from "@codecov/sveltekit-plugin";
@@ -25,7 +28,7 @@ export default defineConfig({
     codecovSvelteKitPlugin({
       enableBundleAnalysis: true,
       bundleName: "example-sveltekit-bundle",
-      uploadToken: process.env.CODECOV_TOKEN,
+      uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('      ')}
     }),
   ],
 });`
@@ -117,10 +120,10 @@ const StepThree: React.FC = () => {
           file, and pass your configuration.
         </p>
         <CodeSnippet
-          clipboard={pluginConfig}
+          clipboard={getPluginConfig()}
           data-testid="sveltekit-plugin-config"
         >
-          {pluginConfig}
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -216,7 +219,7 @@ const SvelteKitOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

@@ -1,4 +1,4 @@
-import { removeReactAppPrefix } from 'config'
+import { applySelfHostedOverrides, removeReactAppPrefix } from 'config'
 
 describe('config', () => {
   describe('removeReactAppPrefix', () => {
@@ -139,6 +139,28 @@ describe('config', () => {
         const returnObj = removeReactAppPrefix(obj)
         expect(returnObj).toEqual({ SENTRY_ERROR_SAMPLE_RATE: 0.1 })
       })
+    })
+  })
+
+  describe('applySelfHostedOverrides', () => {
+    const base = {
+      GH_APP: 'codecov',
+      SENTRY_DSN: 'dsn',
+      AMPLITUDE_API_KEY: 'key',
+    }
+
+    it('uses the Athena GitHub app and turns tracking off', () => {
+      const result = applySelfHostedOverrides({ ...base, IS_SELF_HOSTED: true })
+
+      expect(result.GH_APP).toBe('sun-codecov-self-hosted')
+      expect(result.SENTRY_DSN).toBeUndefined()
+      expect(result.AMPLITUDE_API_KEY).toBeUndefined()
+    })
+
+    it('keeps other builds unchanged', () => {
+      const cloud = { ...base, IS_SELF_HOSTED: false }
+
+      expect(applySelfHostedOverrides(cloud)).toEqual(cloud)
     })
   })
 })

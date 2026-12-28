@@ -70,9 +70,22 @@ export function removeReactAppPrefix(obj) {
   return keys
 }
 
+export function applySelfHostedOverrides(baseConfig) {
+  if (!baseConfig.IS_SELF_HOSTED) return baseConfig
+
+  return {
+    ...baseConfig,
+    GH_APP: 'sun-codecov-self-hosted',
+    SENTRY_DSN: undefined,
+    AMPLITUDE_API_KEY: undefined,
+  }
+}
+
 const config = {
-  ...defaultConfig,
-  ...removeReactAppPrefix(process.env),
+  ...applySelfHostedOverrides({
+    ...defaultConfig,
+    ...removeReactAppPrefix(process.env),
+  }),
   ...window.configEnv,
 }
 

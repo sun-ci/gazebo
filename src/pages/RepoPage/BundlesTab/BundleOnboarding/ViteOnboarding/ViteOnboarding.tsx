@@ -1,18 +1,21 @@
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/vite-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/vite-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/vite-plugin --save-dev`
 
-const pluginConfig = `// vite.config.js
+const getPluginConfig = () => `// vite.config.js
 import { defineConfig } from "vite";
 import { codecovVitePlugin } from "@codecov/vite-plugin";
 
@@ -22,7 +25,7 @@ export default defineConfig({
     codecovVitePlugin({
       enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
       bundleName: "<bundle project name>",
-      uploadToken: process.env.CODECOV_TOKEN,
+      uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('      ')}
     }),
   ],
 });`
@@ -108,8 +111,11 @@ const StepThree: React.FC = () => {
           </span>{' '}
           file.
         </p>
-        <CodeSnippet clipboard={pluginConfig} data-testid="vite-plugin-config">
-          {pluginConfig}
+        <CodeSnippet
+          clipboard={getPluginConfig()}
+          data-testid="vite-plugin-config"
+        >
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -204,7 +210,7 @@ const ViteOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

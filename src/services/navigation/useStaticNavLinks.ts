@@ -2,6 +2,9 @@ import config from 'config'
 
 import { DEMO_REPO } from 'shared/utils/demo'
 
+const SELF_HOSTED_SUPPORT_URL =
+  'https://sun-asterisk.enterprise.slack.com/archives/C083TUY14AG'
+
 // Links that aren't tied to the route or runtime variables.
 export function useStaticNavLinks() {
   return {
@@ -62,7 +65,10 @@ export function useStaticNavLinks() {
     },
     sales: {
       text: 'Sales Contact',
-      path: () => `${config.MARKETING_BASE_URL}/sales`,
+      path: () =>
+        config.IS_SELF_HOSTED
+          ? SELF_HOSTED_SUPPORT_URL
+          : `${config.MARKETING_BASE_URL}/sales`,
       isExternalLink: true,
       openNewTab: true,
     },
@@ -150,13 +156,19 @@ export function useStaticNavLinks() {
     },
     support: {
       text: 'Support',
-      path: () => 'https://codecovpro.zendesk.com/hc/en-us',
+      path: () =>
+        config.IS_SELF_HOSTED
+          ? SELF_HOSTED_SUPPORT_URL
+          : 'https://codecovpro.zendesk.com/hc/en-us',
       isExternalLink: true,
       openNewTab: true,
     },
     enterpriseSupport: {
       text: 'Enterprise Support',
-      path: () => 'https://codecoventerprise.zendesk.com/hc/en-us',
+      path: () =>
+        config.IS_SELF_HOSTED
+          ? SELF_HOSTED_SUPPORT_URL
+          : 'https://codecoventerprise.zendesk.com/hc/en-us',
       isExternalLink: true,
       openNewTab: true,
     },
@@ -411,6 +423,20 @@ export function useStaticNavLinks() {
       text: 'GitHub Codecov Example CircleCI JS workflow',
       path: () =>
         'https://app.circleci.com/pipelines/github/codecov/example-javascript/148/workflows/180ae354-0d8c-4205-8815-f4c516a042a4/jobs/130/steps',
+      isExternalLink: true,
+      openNewTab: true,
+    },
+    codecovExampleJSSunCIWorkflow: {
+      text: 'Example SunCI JS workflow',
+      path: () =>
+        'https://github.com/sun-ci/codecov-example-ci/blob/master/.sun-ci.yml',
+      isExternalLink: true,
+      openNewTab: true,
+    },
+    codecovExampleJSGHAWorkflow: {
+      text: 'Example GitHub Actions JS workflow',
+      path: () =>
+        'https://github.com/sun-ci/codecov-example-ci/blob/master/.github/workflows/actions.yml',
       isExternalLink: true,
       openNewTab: true,
     },

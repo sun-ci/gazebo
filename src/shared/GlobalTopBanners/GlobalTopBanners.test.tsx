@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react'
 
+import config from 'config'
+
 import GlobalTopBanners from './GlobalTopBanners'
+
+vi.mock('config')
 
 vi.mock('./TrialBanner', () => ({
   default: () => 'TrialBanner',
@@ -25,6 +29,10 @@ vi.mock('./AnnouncementBanner', () => ({
 }))
 
 describe('GlobalTopBanners', () => {
+  beforeEach(() => {
+    config.IS_SELF_HOSTED = false
+  })
+
   it('renders sentry trial banner', async () => {
     render(<GlobalTopBanners />)
 
@@ -72,5 +80,23 @@ describe('GlobalTopBanners', () => {
 
     const banner = await screen.findByText(/AnnouncementBanner/)
     expect(banner).toBeInTheDocument()
+  })
+
+  describe('self hosted build', () => {
+    it.each([
+      'AnnouncementBanner',
+      'TeamPlanFeedbackBanner',
+      'ProPlanFeedbackBanner',
+      'BundleFeedbackBanner',
+    ])('does not render %s', async (name) => {
+      config.IS_SELF_HOSTED = true
+      render(<GlobalTopBanners />)
+
+      const oktaBanners = await screen.findByText(/OktaBanners/)
+      expect(oktaBanners).toBeInTheDocument()
+
+      const banner = screen.queryByText(new RegExp(name))
+      expect(banner).not.toBeInTheDocument()
+    })
   })
 })
