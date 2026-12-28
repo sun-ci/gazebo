@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import envVarScreenshot from 'assets/onboarding/env_variable_screenshot.png'
 import { eventTracker } from 'services/events/events'
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
@@ -20,13 +22,18 @@ import {
   UseFrameworkInstructions,
 } from '../UseFrameworkInstructions'
 
-const orbsString = `orbs:
+const getOrbsString = () => `orbs:
   codecov: codecov/codecov@5
 workflows:
   upload-to-codecov:
     jobs:
       - checkout 
-      - codecov/upload
+      - codecov/upload${
+        config.IS_SELF_HOSTED
+          ? `:
+          enterprise_url: ${config.API_URL}`
+          : ''
+      }
 `
 
 interface URLParams {
@@ -69,7 +76,7 @@ function CircleCI() {
       />
       <OrbYAMLStep defaultBranch={data?.repository?.defaultBranch ?? ''} />
       <MergeStep />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )
@@ -174,7 +181,7 @@ function OrbYAMLStep({ defaultBranch }: OrbYAMLStepProps) {
           repository.
         </p>
         <CodeSnippet
-          clipboard={orbsString}
+          clipboard={getOrbsString()}
           clipboardOnClick={() =>
             eventTracker().track({
               type: 'Button Clicked',
@@ -187,7 +194,7 @@ function OrbYAMLStep({ defaultBranch }: OrbYAMLStepProps) {
             })
           }
         >
-          {orbsString}
+          {getOrbsString()}
         </CodeSnippet>
         <ExampleBlurb />
       </Card.Content>

@@ -1,6 +1,8 @@
 import { Suspense } from 'react'
 import { useLocation } from 'react-router-dom'
 
+import config from 'config'
+
 import Footer from 'layouts/Footer'
 import GuestHeader from 'layouts/Header/components/GuestHeader'
 import ErrorBoundary from 'layouts/shared/ErrorBoundary'
@@ -21,7 +23,7 @@ function EnterpriseLoginLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <GuestHeader />
+      {config.IS_SELF_HOSTED ? null : <GuestHeader />}
       {location.search.includes('expired') && <SessionExpiredBanner />}
       <Suspense fallback={<FullPageLoader />}>
         <ErrorBoundary sentryScopes={[['layout', 'base']]}>

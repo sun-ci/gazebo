@@ -11,8 +11,12 @@ import { Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { MemoryRouter, Route } from 'react-router'
 
+import config from 'config'
+
 import ConfigurationManager from './ConfigurationManager'
 import { RepositoryConfiguration } from './hooks/useRepoConfigurationStatus/RepoConfigurationStatusQueryOpts'
+
+vi.mock('config')
 
 interface mockRepoConfigArgs {
   isTeamPlan?: boolean
@@ -128,6 +132,19 @@ describe('Configuration Manager', () => {
 
     return { user }
   }
+
+  describe('self hosted integrations', () => {
+    it('does not offer the Codecov Slack app', async () => {
+      config.IS_SELF_HOSTED = true
+      setup({})
+      render(<ConfigurationManager />, { wrapper })
+
+      const extension = await screen.findByText('VSCode extension')
+      config.IS_SELF_HOSTED = false
+      expect(extension).toBeInTheDocument()
+      expect(screen.queryByText('Slack app')).not.toBeInTheDocument()
+    })
+  })
 
   describe('CoverageConfiguration', () => {
     it('renders feature block', async () => {

@@ -1,3 +1,5 @@
+import config from 'config'
+
 import testsPRComment from 'assets/svg/onboardingTests/testsPRComment.svg'
 import testsPRCommentDark from 'assets/svg/onboardingTests/testsPRCommentDark.svg'
 import testsRunning from 'assets/svg/onboardingTests/testsRunning.svg'
@@ -23,13 +25,16 @@ function GitHubActions() {
 
 const Step1 = FrameworkTabsCard
 
-const Step2Script = `- name: Upload test results to Codecov
+const getUrlInput = (indent: string) =>
+  config.IS_SELF_HOSTED ? `\n${indent}url: ${config.API_URL}` : ''
+
+const getStep2Script = () => `- name: Upload test results to Codecov
   if: \${{ !cancelled() }}
   uses: codecov/test-results-action@v1
   with:
-    token: \${{ secrets.CODECOV_TOKEN }}`
+    token: \${{ secrets.CODECOV_TOKEN }}${getUrlInput('    ')}`
 
-const JobsScript = `jobs:
+const getJobsScript = () => `jobs:
   unit-test:
     name: Run unit tests
     runs-on: ubuntu-latest
@@ -53,12 +58,12 @@ const JobsScript = `jobs:
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}
+          token: \${{ secrets.CODECOV_TOKEN }}${getUrlInput('          ')}
       - name: Upload test results to Codecov
         if: \${{ !cancelled() }}
         uses: codecov/test-results-action@v1
         with:
-          token: \${{ secrets.CODECOV_TOKEN }}`
+          token: \${{ secrets.CODECOV_TOKEN }}${getUrlInput('          ')}`
 
 function Step2() {
   return (
@@ -77,7 +82,9 @@ function Step2() {
           <p>
             In your CI YAML file, add below scripts to the end of your test run.
           </p>
-          <CodeSnippet clipboard={Step2Script}>{Step2Script}</CodeSnippet>
+          <CodeSnippet clipboard={getStep2Script()}>
+            {getStep2Script()}
+          </CodeSnippet>
           <p>
             This action will download the Codecov CLI, and upload the{' '}
             <span className="text-codecov-code">junit.xml</span> file generated
@@ -95,7 +102,9 @@ function Step2() {
           </p>
         </ExpandableSection.Trigger>
         <ExpandableSection.Content>
-          <CodeSnippet clipboard={JobsScript}>{JobsScript}</CodeSnippet>
+          <CodeSnippet clipboard={getJobsScript()}>
+            {getJobsScript()}
+          </CodeSnippet>
         </ExpandableSection.Content>
       </ExpandableSection>
     </div>

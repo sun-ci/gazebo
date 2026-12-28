@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useLayoutEffect } from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { SentryUserFeedback } from 'sentry'
 
 import { useUser } from 'services/user'
@@ -30,6 +32,7 @@ function HelpDropdown() {
     queryKey: ['HelpDropdownForm', theme],
     queryFn: () => SentryUserFeedback(theme === Theme.DARK).createForm(),
     suspense: false,
+    enabled: !config.IS_SELF_HOSTED,
   })
 
   useLayoutEffect(() => {
@@ -51,11 +54,13 @@ function HelpDropdown() {
   )
   const supportEmailHref = `mailto:support@harness.io?subject=${supportSubject}&body=${supportBody}`
 
-  const items: DropdownItem[] = [
-    {
-      to: { pageName: 'docs' },
-      children: 'Developer docs',
-    },
+  const docsItem: DropdownItem = {
+    to: { pageName: 'docs' },
+    children: 'Developer docs',
+  }
+
+  const cloudItems: DropdownItem[] = [
+    docsItem,
     {
       href: supportEmailHref,
       hook: 'support-email',
@@ -67,6 +72,17 @@ function HelpDropdown() {
       children: 'Share feedback',
     },
   ]
+
+  const selfHostedItems: DropdownItem[] = [
+    docsItem,
+    {
+      to: { pageName: 'support' },
+      hook: 'support-slack',
+      children: 'Slack channel',
+    },
+  ]
+
+  const items = config.IS_SELF_HOSTED ? selfHostedItems : cloudItems
 
   return (
     <div

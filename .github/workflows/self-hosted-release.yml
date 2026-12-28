@@ -1,30 +1,33 @@
-name: Create Self Hosted Release
+name: Build and Push Athena Frontend
 
 on:
-  pull_request:
-    branches:
-      - main
-    types: [closed]
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
+
+concurrency:
+  group: athena-frontend-release
+  cancel-in-progress: false
 
 jobs:
-  create-release:
-    name: Tag Release ${{ github.head_ref }} and Push Docker image to Docker Hub
-    if: ${{ github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/') && github.repository_owner == 'codecov' }}
-    uses: codecov/gha-workflows/.github/workflows/create-release.yml@v1.2.14
-    with:
-      tag_to_prepend: self-hosted-
-    secrets: inherit
+  build-self-hosted:
+    name: Build and Push Self Hosted App
+    if: ${{ github.ref_name == 'v26.11.17' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-  push-image:
-    needs: [create-release]
-    if: ${{ github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/') && github.repository_owner == 'codecov' }}
-    uses: codecov/gha-workflows/.github/workflows/self-hosted.yml@24a6651367a578c6a013d6df6f522ccafa6a6414
-    secrets: inherit
-    with:
-      push_release: true
-      repo: ${{ vars.CODECOV_IMAGE_V2 || 'codecov/self-hosted-frontend' }}
-      cache_requirements: false
+      - name: Build
+        run: make build.self-hosted
+
+      - name: Log in to the registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ secrets.DOCKER_REGISTRY }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Push
+        run: make push.athena

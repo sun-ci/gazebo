@@ -1,5 +1,7 @@
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOwner } from 'services/user'
 import { Provider } from 'shared/api/helpers'
 import ExternalId from 'ui/ExternalId'
@@ -15,6 +17,8 @@ interface URLParams {
 function OwnerExternalId() {
   const { owner } = useParams<URLParams>()
   const { data: activeContext } = useOwner({ username: owner })
+
+  if (config.IS_SELF_HOSTED) return null
 
   return <ExternalId externalId={activeContext?.externalId} label="Owner ID" />
 }

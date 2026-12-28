@@ -209,8 +209,9 @@ describe('Header', () => {
         setup({ user: mockNullUser })
         render(<Header />, { wrapper: wrapper() })
 
-        const guestHeader = await screen.findByText('Why Test Code?')
-        expect(guestHeader).toBeInTheDocument()
+        const logIn = await screen.findByText('Log in')
+        expect(logIn).toBeInTheDocument()
+        expect(screen.queryByText('Why Test Code?')).not.toBeInTheDocument()
       })
 
       it('shows navigator', async () => {

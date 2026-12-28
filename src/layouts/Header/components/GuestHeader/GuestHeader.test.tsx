@@ -152,4 +152,20 @@ describe('GuestHeader', () => {
       expect(login).toHaveAttribute('href', `/?${queryString}`)
     })
   })
+
+  describe('self hosted marketing links', () => {
+    afterEach(() => {
+      config.IS_SELF_HOSTED = false
+    })
+
+    it('renders only the log in link', async () => {
+      config.IS_SELF_HOSTED = true
+      render(<GuestHeader />, { wrapper })
+
+      expect(await screen.findByTestId('login-link')).toBeInTheDocument()
+      expect(screen.queryByTestId('homepage-link')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('why-test-link')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('demo-link')).not.toBeInTheDocument()
+    })
+  })
 })

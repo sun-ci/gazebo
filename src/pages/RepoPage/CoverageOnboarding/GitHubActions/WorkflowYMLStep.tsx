@@ -1,5 +1,7 @@
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { eventTracker } from 'services/events/events'
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { Provider } from 'shared/api/helpers'
@@ -33,10 +35,15 @@ function WorkflowYMLStep({
     owner,
   })
 
+  const urlInput = config.IS_SELF_HOSTED
+    ? `
+      url: ${config.API_URL}`
+    : ''
+
   const workflowYMLConfig = `- name: Upload coverage reports to Codecov
     uses: codecov/codecov-action@v5
     with:
-      token: \${{ secrets.CODECOV_TOKEN }}${
+      token: \${{ secrets.CODECOV_TOKEN }}${urlInput}${
         orgUploadToken
           ? `
       slug: ${owner}/${repo}`

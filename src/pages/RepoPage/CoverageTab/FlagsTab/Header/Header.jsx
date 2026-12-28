@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types'
 import { useState } from 'react'
 
+import config from 'config'
+
 import {
   TIME_OPTION_VALUES,
   TimeOptions,
@@ -101,11 +103,13 @@ const Header = ({ controlsDisabled, children }) => {
             )}
           />
         </div>
-        <p className="p-4 text-xs md:py-0">
-          Please drop us a comment{' '}
-          <A to={{ pageName: 'flagsFeedback' }}>here</A> and let us know what
-          you think of our new Flags page.
-        </p>
+        {config.IS_SELF_HOSTED ? null : (
+          <p className="p-4 text-xs md:py-0">
+            Please drop us a comment{' '}
+            <A to={{ pageName: 'flagsFeedback' }}>here</A> and let us know what
+            you think of our new Flags page.
+          </p>
+        )}
       </div>
       {children}
     </div>

@@ -1,19 +1,22 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/solidstart-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/solidstart-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/solidstart-plugin --save-dev`
 
-const pluginConfig = `// app.config.ts
+const getPluginConfig = () => `// app.config.ts
 import { defineConfig } from "@solidjs/start/config";
 import solidPlugin from "vite-plugin-solid";
 import { codecovSolidStartPlugin } from "@codecov/solidstart-plugin";
@@ -26,7 +29,7 @@ export default defineConfig({
       codecovSolidStartPlugin({
         enableBundleAnalysis: true,
         bundleName: "example-solidstart-bundle",
-        uploadToken: process.env.CODECOV_TOKEN,
+        uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('        ')}
       }),
     ],
   },
@@ -122,10 +125,10 @@ const StepThree: React.FC = () => {
           file, and pass your configuration.
         </p>
         <CodeSnippet
-          clipboard={pluginConfig}
+          clipboard={getPluginConfig()}
           data-testid="solidstart-plugin-config"
         >
-          {pluginConfig}
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -221,7 +224,7 @@ const SolidStartOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

@@ -4,11 +4,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Switch } from 'react-router-dom'
 import { type Mock } from 'vitest'
 
+import config from 'config'
+
 import { useUser } from 'services/user/useUser'
 import { ThemeContextProvider } from 'shared/ThemeContext'
 
 import HelpDropdown from './HelpDropdown'
 
+vi.mock('config')
 vi.mock('services/user/useUser')
 
 const mockedUseUser = useUser as Mock
@@ -106,6 +109,7 @@ describe('HelpDropdown', () => {
   }: {
     user?: typeof mockUser | null
   } = {}) {
+    config.IS_SELF_HOSTED = false
     mockedUseUser.mockReturnValue({ data: user })
 
     return {
@@ -272,6 +276,26 @@ describe('HelpDropdown', () => {
 
         expect(mocks.removeFromDom).toHaveBeenCalled()
       })
+    })
+  })
+
+  describe('self hosted build', () => {
+    it('links to the Slack channel instead of Codecov support', async () => {
+      const { user } = setup()
+      config.IS_SELF_HOSTED = true
+      render(<HelpDropdown />, { wrapper: wrapper() })
+
+      await user.click(await screen.findByTestId('help-dropdown-trigger'))
+
+      const slack = await screen.findByText('Slack channel')
+      expect(slack).toHaveAttribute(
+        'href',
+        'https://sun-asterisk.enterprise.slack.com/archives/C083TUY14AG'
+      )
+      expect(screen.getByText('Developer docs')).toBeInTheDocument()
+      expect(screen.queryByText('Contact support')).not.toBeInTheDocument()
+      expect(screen.queryByText('Share feedback')).not.toBeInTheDocument()
+      expect(mocks.createForm).not.toHaveBeenCalled()
     })
   })
 })

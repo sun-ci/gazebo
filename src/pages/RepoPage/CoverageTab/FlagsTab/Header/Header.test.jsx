@@ -5,6 +5,8 @@ import { MemoryRouter, Route } from 'react-router-dom'
 
 import {} from 'services/repo'
 
+import config from 'config'
+
 import Header from './Header'
 
 const mocks = vi.hoisted(() => ({
@@ -14,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   useRepoFlagsSelect: vi.fn(),
 }))
 
+vi.mock('config')
 vi.mock('react-use', async () => {
   const actual = await vi.importActual('react-use')
   return {
@@ -151,6 +154,20 @@ describe('Header', () => {
       expect(link.href).toBe(
         'https://github.com/codecov/Codecov-user-feedback/issues/27'
       )
+    })
+  })
+
+  describe('Flags feedback link on self hosted', () => {
+    it('does not ask for feedback', () => {
+      config.IS_SELF_HOSTED = true
+      setup()
+      render(<Header />, { wrapper })
+      config.IS_SELF_HOSTED = false
+
+      expect(screen.getByText(/Configured flags/)).toBeInTheDocument()
+      expect(
+        screen.queryByText(/Please drop us a comment/)
+      ).not.toBeInTheDocument()
     })
   })
 

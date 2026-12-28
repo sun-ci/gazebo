@@ -1,6 +1,8 @@
 import { useSuspenseQuery as useSuspenseQueryV5 } from '@tanstack/react-queryV5'
 import { useParams } from 'react-router'
 
+import config from 'config'
+
 import { SelfHostedCurrentUserQueryOpts } from 'services/selfHosted/SelfHostedCurrentUserQueryOpts'
 import { SelfHostedSeatsConfigQueryOpts } from 'services/selfHosted/SelfHostedSeatsConfigQueryOpts'
 import A from 'ui/A'
@@ -15,10 +17,17 @@ function NoSeatsContent() {
   return (
     <p>
       You are currently not activated and unable to activate because there are
-      no available seats. To resolve this, please contact your admin or email
-      <A hook="email-sales-no-seats" href="mailto:sales@codecov.io">
-        sales@codecov.io
-      </A>
+      no available seats. To resolve this, please contact your admin or{' '}
+      {config.IS_SELF_HOSTED ? (
+        <A to={{ pageName: 'support' }}>our Slack channel</A>
+      ) : (
+        <>
+          email{' '}
+          <A hook="email-sales-no-seats" href="mailto:sales@codecov.io">
+            sales@codecov.io
+          </A>
+        </>
+      )}
       .
     </p>
   )

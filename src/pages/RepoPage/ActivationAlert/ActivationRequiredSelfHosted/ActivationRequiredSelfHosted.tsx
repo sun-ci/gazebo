@@ -1,6 +1,8 @@
 import { useSuspenseQuery as useSuspenseQueryV5 } from '@tanstack/react-queryV5'
 import { useParams } from 'react-router'
 
+import config from 'config'
+
 import upsideDownUmbrella from 'layouts/shared/NetworkErrorBoundary/assets/error-upsidedown-umbrella.svg'
 import { SelfHostedCurrentUserQueryOpts } from 'services/selfHosted/SelfHostedCurrentUserQueryOpts'
 import { SelfHostedSeatsConfigQueryOpts } from 'services/selfHosted/SelfHostedSeatsConfigQueryOpts'
@@ -23,7 +25,7 @@ function SeatsLimitReached() {
             isExternal
             hook="contact-sales-self-hosted"
           >
-            Contact Sales
+            {config.IS_SELF_HOSTED ? 'Contact support' : 'Contact Sales'}
           </A>{' '}
           to increase your seat count.
         </div>

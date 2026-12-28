@@ -10,7 +10,11 @@ import { Suspense } from 'react'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { vi } from 'vitest'
 
+import config from 'config'
+
 import ActivationRequiredSelfHosted from './ActivationRequiredSelfHosted'
+
+vi.mock('config')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, suspense: false } },
@@ -181,6 +185,19 @@ describe('ActivationRequiredSelfHosted', () => {
         expect(link).toBeInTheDocument()
         expect(link).toHaveAttribute('href', 'https://about.codecov.io/sales')
       })
+    })
+
+    it('links to the Slack channel on self hosted', async () => {
+      config.IS_SELF_HOSTED = true
+      setup(false, 10, 10)
+      render(<ActivationRequiredSelfHosted />, { wrapper })
+
+      const link = await screen.findByRole('link', { name: /Contact support/ })
+      config.IS_SELF_HOSTED = false
+      expect(link).toHaveAttribute(
+        'href',
+        'https://sun-asterisk.enterprise.slack.com/archives/C083TUY14AG'
+      )
     })
   })
 })

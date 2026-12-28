@@ -3,7 +3,10 @@ FROM            alpine:3.22 as uploader
 USER            root
 WORKDIR         /tmp
 RUN             apk -U add gpg gpg-agent curl
-RUN             curl https://keybase.io/codecovsecops/pgp_keys.asc | gpg --import
+RUN             curl -fsSL https://keybase.io/codecovsecops/pgp_keys.asc | gpg --import || \
+  gpg --keyserver hkps://keyserver.ubuntu.com \
+    --recv-keys 27034E7FDB850E0BBC2C62FF806BB28AED779869
+RUN             gpg --list-keys 27034E7FDB850E0BBC2C62FF806BB28AED779869
 RUN             mkdir uploader && \
   mkdir uploader/linux && \
   mkdir uploader/macos && \

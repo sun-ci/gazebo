@@ -3,12 +3,16 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route } from 'react-router-dom'
 
+import config from 'config'
+
 import { accountDetailsParsedObj } from 'services/account/mocks'
 import { useAccountDetails } from 'services/account/useAccountDetails'
 import { usePlanData } from 'services/account/usePlanData'
 import { useOwner } from 'services/user'
 
 import DeletionCard from './DeletionCard'
+
+vi.mock('config')
 
 const mockMutate = vi.fn()
 vi.mock('services/account/useEraseAccount', () => ({
@@ -71,6 +75,7 @@ describe('DeletionCard', () => {
     isAdmin?: boolean
     isLoadingOwner?: boolean
   } = {}) {
+    config.IS_SELF_HOSTED = false
     mockedUseAccountDetails.mockReturnValue({
       data: isLoading
         ? undefined
@@ -299,5 +304,21 @@ describe('DeletionCard', () => {
         screen.queryByText(/Warning: this action is not reversible/i)
       ).not.toBeInTheDocument()
     })
+  })
+
+  describe('self hosted build', () => {
+    it.each([true, false])(
+      'renders nothing when isPersonalSettings is %s',
+      (isPersonalSettings) => {
+        setup()
+        config.IS_SELF_HOSTED = true
+        const { container } = render(
+          <DeletionCard isPersonalSettings={isPersonalSettings} />,
+          { wrapper }
+        )
+
+        expect(container).toBeEmptyDOMElement()
+      }
+    )
   })
 })

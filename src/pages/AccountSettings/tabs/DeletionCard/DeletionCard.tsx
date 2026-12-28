@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useAccountDetails } from 'services/account/useAccountDetails'
 import { useEraseAccount } from 'services/account/useEraseAccount'
 import { usePlanData } from 'services/account/usePlanData'
@@ -22,6 +24,12 @@ interface URLParams {
 }
 
 function DeletionCard({ isPersonalSettings }: DeletionCardProps) {
+  if (config.IS_SELF_HOSTED) return null
+
+  return <DeletionCardContent isPersonalSettings={isPersonalSettings} />
+}
+
+function DeletionCardContent({ isPersonalSettings }: DeletionCardProps) {
   const { provider, owner } = useParams<URLParams>()
   const [showModal, setShowModal] = useState(false)
   const { data: accountDetails, isLoading: isLoadingAccountDetails } =

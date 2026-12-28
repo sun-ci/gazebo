@@ -1,19 +1,22 @@
 import React from 'react'
 import { useParams } from 'react-router-dom'
 
+import config from 'config'
+
 import { useOrgUploadToken } from 'services/orgUploadToken/useOrgUploadToken'
 import { useRepo } from 'services/repo'
 import A from 'ui/A'
 import { Card } from 'ui/Card'
 import { CodeSnippet } from 'ui/CodeSnippet'
 
+import { getApiUrlOption } from '../getApiUrlOption'
 import LearnMoreBlurb from '../LearnMoreBlurb'
 
 const npmInstall = `npm install @codecov/webpack-plugin --save-dev`
 const yarnInstall = `yarn add @codecov/webpack-plugin --dev`
 const pnpmInstall = `pnpm add @codecov/webpack-plugin --save-dev`
 
-const pluginConfig = `// webpack.config.js
+const getPluginConfig = () => `// webpack.config.js
 const path = require("path");
 const { codecovWebpackPlugin } = require("@codecov/webpack-plugin");
 
@@ -24,7 +27,7 @@ module.exports = {
     codecovWebpackPlugin({
       enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
       bundleName: "example-webpack-bundle",
-      uploadToken: process.env.CODECOV_TOKEN,
+      uploadToken: process.env.CODECOV_TOKEN,${getApiUrlOption('      ')}
     }),
   ],
 };`
@@ -126,10 +129,10 @@ const StepThree: React.FC = () => {
           </A>
         </p>
         <CodeSnippet
-          clipboard={pluginConfig}
+          clipboard={getPluginConfig()}
           data-testid="webpack-plugin-config"
         >
-          {pluginConfig}
+          {getPluginConfig()}
         </CodeSnippet>
       </Card.Content>
     </Card>
@@ -225,7 +228,7 @@ const WebpackOnboarding: React.FC = () => {
       <StepThree />
       <StepFour />
       <StepFive />
-      <FeedbackCTA />
+      {config.IS_SELF_HOSTED ? null : <FeedbackCTA />}
       <LearnMoreBlurb />
     </div>
   )

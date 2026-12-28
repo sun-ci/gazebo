@@ -1,3 +1,5 @@
+import config from 'config'
+
 import SilentNetworkErrorWrapper from 'layouts/shared/SilentNetworkErrorWrapper'
 
 import AnnouncementBanner from './AnnouncementBanner'
@@ -12,9 +14,11 @@ const GlobalTopBanners: React.FC = () => {
   return (
     <SilentNetworkErrorWrapper>
       <div className="[&>*:last-child]:block">
-        <SilentNetworkErrorWrapper>
-          <AnnouncementBanner />
-        </SilentNetworkErrorWrapper>
+        {config.IS_SELF_HOSTED ? null : (
+          <SilentNetworkErrorWrapper>
+            <AnnouncementBanner />
+          </SilentNetworkErrorWrapper>
+        )}
 
         <SilentNetworkErrorWrapper>
           <OktaBanners />
@@ -24,17 +28,21 @@ const GlobalTopBanners: React.FC = () => {
           <TrialBanner />
         </SilentNetworkErrorWrapper>
 
-        <SilentNetworkErrorWrapper>
-          <TeamPlanFeedbackBanner />
-        </SilentNetworkErrorWrapper>
+        {config.IS_SELF_HOSTED ? null : (
+          <>
+            <SilentNetworkErrorWrapper>
+              <TeamPlanFeedbackBanner />
+            </SilentNetworkErrorWrapper>
 
-        <SilentNetworkErrorWrapper>
-          <ProPlanFeedbackBanner />
-        </SilentNetworkErrorWrapper>
+            <SilentNetworkErrorWrapper>
+              <ProPlanFeedbackBanner />
+            </SilentNetworkErrorWrapper>
 
-        <SilentNetworkErrorWrapper>
-          <BundleFeedbackBanner />
-        </SilentNetworkErrorWrapper>
+            <SilentNetworkErrorWrapper>
+              <BundleFeedbackBanner />
+            </SilentNetworkErrorWrapper>
+          </>
+        )}
 
         <SilentNetworkErrorWrapper>
           <TokenlessBanner />

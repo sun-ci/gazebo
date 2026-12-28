@@ -1,7 +1,7 @@
 sha := $(shell git rev-parse --short=7 HEAD)
 release_version := `cat VERSION`
 build_date ?= $(shell git show -s --date=iso8601-strict --pretty=format:%cd $$sha)
-dockerhub_image := codecov/self-hosted-frontend
+dockerhub_image := harbor.sun-asterisk.vn/sun-devops/athena/self-hosted-frontend
 ENV ?= ENTERPRISE
 export DOCKER_BUILDKIT := 1
 
@@ -43,3 +43,13 @@ push.self-hosted-release:
 
 test_env.install_cli:
 	pip install --no-cache-dir codecov-cli
+
+push.athena: check.athena-tag-is-new
+	docker push ${dockerhub_image}:${release_version}-${sha}
+
+check.athena-tag-is-new:
+	@image=${dockerhub_image}:${release_version}-${sha}; \
+	if result=$$(docker manifest inspect $$image 2>&1); then \
+		echo "$$image already exists, refusing to overwrite it"; exit 1; \
+	fi; \
+	echo "$$result" | grep -qi 'not found\|no such manifest' || { echo "$$result"; exit 1; }
